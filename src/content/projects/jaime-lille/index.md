@@ -9,6 +9,7 @@ images: [./00.jpg, ./01.jpg, ./02.jpg, ./03.jpg, ./04.jpg, ./05.jpg, ./06.jpg]
 roles: ["기획 100%", "디자인 100%"]
 tools: ["InDesign", "Midjourney", "Premiere Pro"]
 video: "https://youtu.be/vxe7s9oVfwY"
+videoPosition: 2
 order: 4
 ---
 
