@@ -24,7 +24,7 @@ export async function getProjects(lang: Lang = 'ko'): Promise<Project[]> {
         : {};
       return { id: p.id, data: { ...p.data, ...overrides }, entry: t ?? p, translated: !!t };
     })
-    .sort((a, b) => b.data.year - a.data.year || b.data.order - a.data.order);
+    .sort((a, b) => b.data.order - a.data.order || b.data.year - a.data.year);
 }
 
 /** 상세 페이지 주소 목록 (projects/[id].astro 에서 써요) */

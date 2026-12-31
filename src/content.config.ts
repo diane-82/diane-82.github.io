@@ -28,7 +28,7 @@ const projects = defineCollection({
       videoPosition: z.number().int().min(1).default(1), // 영상 순서: 1 = 맨 위, 2 = 첫 이미지 다음
       roles: z.array(z.string()).default([]),
       tools: z.array(z.string()).default([]),
-      order: z.number().default(0), // 같은 해 안에서 큰 숫자가 앞에 와요
+      order: z.number().default(0), // 큰 숫자가 앞에 와요. 같으면 최신 연도가 먼저예요
       draft: z.boolean().default(false), // true면 사이트에 안 보여요
     }),
 });

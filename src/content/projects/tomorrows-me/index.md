@@ -10,7 +10,7 @@ video: "https://youtu.be/Mzdxc8Jqs7A"
 videoPosition: 2
 roles: ["기획 100%", "제작 100%"]
 tools: ["Premiere Pro", "Higgsfield"]
-order: 2
+order: 1
 ---
 
 "내일의 나에게 맡긴다"는 말을 그대로 현실로 만들면 어떨까, 하는 생각에서 출발한 AI 숏필름입니다.

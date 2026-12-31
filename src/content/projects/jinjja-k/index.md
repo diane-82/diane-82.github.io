@@ -8,7 +8,7 @@ cover: ./cover.jpg
 images: [./00.jpg, ./01.jpg, ./02.jpg, ./03.jpg, ./04.jpg, ./05.jpg]
 roles: ["기획 100%", "디자인 100%"]
 tools: ["Premiere Pro", "Illustrator", "CapCut", "Figma", "Gemini"]
-order: 3
+order: 5
 ---
 
 CJ제일제당 사내벤처에서 K-드라마 해외 팬을 위한 신규 플랫폼의 브랜드 콘텐츠를 기획하고 제작한 프로젝트입니다.
