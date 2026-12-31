@@ -7,6 +7,7 @@ categories: [ai, motion]
 cover: ./cover.jpg
 images: [./00.jpg, ./01.jpg, ./02.jpg]
 video: "https://youtu.be/Mzdxc8Jqs7A"
+videoPosition: 2
 roles: ["기획 100%", "제작 100%"]
 tools: ["Premiere Pro", "Higgsfield"]
 order: 2

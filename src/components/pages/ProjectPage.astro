@@ -15,11 +15,27 @@ const { project, lang } = Astro.props;
 const { data } = project;
 const gallery = data.images.length > 0 ? data.images : [data.cover]; // cover는 Work 목록 썸네일용
 const videoId = data.video?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
+// 영상 위치: 1이면 맨 위, 2면 첫 이미지 다음
+const videoAt = Math.min(data.videoPosition - 1, gallery.length);
+const before = videoId ? gallery.slice(0, videoAt) : gallery;
+const after = videoId ? gallery.slice(videoAt) : [];
 ---
 
 <Base title={data.title} description={data.summary}>
   <article class="wrap images">
     <h1 class="sr-only">{data.title}</h1>
+    {
+      before.map((img, i) => (
+        <Image
+          src={img}
+          alt={`${data.title} ${ui[lang].image} ${i + 1}`}
+          widths={[800, 1400, 2000, 2800, 3840]}
+          quality={90}
+          sizes="100vw"
+          loading={i === 0 ? 'eager' : 'lazy'}
+        />
+      ))
+    }
     {
       videoId && (
         <iframe
@@ -32,14 +48,14 @@ const videoId = data.video?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11}
       )
     }
     {
-      gallery.map((img, i) => (
+      after.map((img, i) => (
         <Image
           src={img}
-          alt={`${data.title} ${ui[lang].image} ${i + 1}`}
+          alt={`${data.title} ${ui[lang].image} ${before.length + i + 1}`}
           widths={[800, 1400, 2000, 2800, 3840]}
           quality={90}
           sizes="100vw"
-          loading={i === 0 ? 'eager' : 'lazy'}
+          loading={before.length + i === 0 ? 'eager' : 'lazy'}
         />
       ))
     }

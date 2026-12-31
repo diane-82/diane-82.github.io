@@ -21,7 +21,8 @@ const projects = defineCollection({
       categories: z.array(z.enum(categoryIds)).min(1),
       cover: image(),
       images: z.array(image()).default([]),
-      video: z.string().url().optional(), // 유튜브 주소를 넣으면 상세 페이지 맨 위에 영상이 나와요
+      video: z.string().url().optional(), // 유튜브 주소를 넣으면 상세 페이지에 영상이 나와요
+      videoPosition: z.number().int().min(1).default(1), // 영상 순서: 1 = 맨 위, 2 = 첫 이미지 다음
       roles: z.array(z.string()).default([]),
       tools: z.array(z.string()).default([]),
       order: z.number().default(0), // 같은 해 안에서 큰 숫자가 앞에 와요
