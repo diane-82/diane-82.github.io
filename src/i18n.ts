@@ -11,6 +11,7 @@ export const ui = {
   ko: {
     empty: '해당하는 작업이 없어요.',
     image: '이미지',
+    play: '영상 재생',
     switchTo: '언어 선택',
     mailTitle: '메일 보내기',
     mailGmail: 'Gmail로 보내기',
@@ -21,6 +22,7 @@ export const ui = {
   en: {
     empty: 'No projects match.',
     image: 'image',
+    play: 'Play video',
     switchTo: 'Language',
     mailTitle: 'Send an email',
     mailGmail: 'Open Gmail',

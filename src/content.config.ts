@@ -22,6 +22,9 @@ const projects = defineCollection({
       cover: image(),
       images: z.array(image()).default([]),
       video: z.string().url().optional(), // 유튜브 주소를 넣으면 상세 페이지에 영상이 나와요
+      videoFile: z.string().startsWith('/').optional(), // 유튜브 대신 직접 올린 영상 (public 폴더 기준 주소, 소리 없이 재생)
+      videoPoster: z.string().startsWith('/').optional(), // 직접 올린 영상이 멈춰 있을 때 보이는 이미지
+      joinImages: z.boolean().default(false), // true면 첫 장을 뺀 나머지 이미지를 간격 없이 이어 붙여요
       videoPosition: z.number().int().min(1).default(1), // 영상 순서: 1 = 맨 위, 2 = 첫 이미지 다음
       roles: z.array(z.string()).default([]),
       tools: z.array(z.string()).default([]),

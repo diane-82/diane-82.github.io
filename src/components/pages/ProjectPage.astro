@@ -17,8 +17,9 @@ const gallery = data.images.length > 0 ? data.images : [data.cover]; // cover는
 const videoId = data.video?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
 // 영상 위치: 1이면 맨 위, 2면 첫 이미지 다음
 const videoAt = Math.min(data.videoPosition - 1, gallery.length);
-const before = videoId ? gallery.slice(0, videoAt) : gallery;
-const after = videoId ? gallery.slice(videoAt) : [];
+const hasVideo = !!(videoId || data.videoFile);
+const before = hasVideo ? gallery.slice(0, videoAt) : gallery;
+const after = hasVideo ? gallery.slice(videoAt) : [];
 ---
 
 <Base title={data.title} description={data.summary}>
@@ -48,8 +49,19 @@ const after = videoId ? gallery.slice(videoAt) : [];
       )
     }
     {
+      !videoId && data.videoFile && (
+        <div class="player" data-player>
+          <video src={data.videoFile} poster={data.videoPoster} preload="metadata" controls muted playsinline aria-label={data.title} />
+          <button type="button" class="play" aria-label={ui[lang].play} hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          </button>
+        </div>
+      )
+    }
+    {
       after.map((img, i) => (
         <Image
+          class:list={[data.joinImages && before.length + i > 1 && 'joined']}
           src={img}
           alt={`${data.title} ${ui[lang].image} ${before.length + i + 1}`}
           widths={[800, 1400, 2000, 2800, 3840]}
@@ -61,6 +73,23 @@ const after = videoId ? gallery.slice(videoAt) : [];
     }
   </article>
 </Base>
+
+<script>
+  // 직접 올린 영상: 재생 버튼을 누르면 소리 없이 재생되고, 그때부터 기본 조작 막대가 보여요.
+  document.querySelectorAll<HTMLElement>('[data-player]').forEach((box) => {
+    const video = box.querySelector('video')!;
+    const button = box.querySelector<HTMLButtonElement>('.play')!;
+    video.muted = true;
+    video.controls = false;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      video.controls = true;
+      video.focus();
+      video.play();
+    });
+    video.addEventListener('play', () => (button.hidden = true));
+  });
+</script>
 
 <style>
   .images {
@@ -79,5 +108,46 @@ const after = videoId ? gallery.slice(videoAt) : [];
   .images img {
     width: 100%;
     background: var(--soft);
+  }
+  .images img.joined {
+    margin-top: calc(var(--gap) / -2 - 1px); /* 간격을 없애고 1px 겹쳐서 이음새가 안 보이게 해요 */
+    background: none;
+  }
+  .player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--soft);
+  }
+  .player video {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end center;
+    width: 100%;
+    padding: 0 0 9%; /* 로고를 가리지 않게 버튼을 아래쪽에 둬요 */
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+  }
+  .play[hidden] {
+    display: none;
+  }
+  .play svg {
+    box-sizing: content-box;
+    width: clamp(18px, 2.2vw, 28px);
+    height: auto;
+    padding: clamp(10px, 1.5vw, 20px);
+    border-radius: 50%;
+    background: #161618;
+    transition: transform 0.2s;
+  }
+  .play:hover svg {
+    transform: scale(1.06);
   }
 </style>
