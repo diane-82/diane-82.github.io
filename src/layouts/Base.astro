@@ -1,0 +1,190 @@
+---
+import '../styles/global.css';
+import MailNotice from '../components/MailNotice.astro';
+import { site, categories } from '../site.config';
+import { categoryMeta } from '../lib/projects';
+import { languages, getLang, stripLang, localize, ui, type Lang } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  showCategories?: boolean; // 카테고리 메뉴를 보여줄지 (About에서는 숨겨요)
+}
+
+const lang = getLang(Astro.url);
+const { title, description = site.description[lang], showCategories = true } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — Portfolio`;
+
+const norm = (p: string) => p.replace(/\/$/, '') || '/';
+const path = norm(Astro.url.pathname);
+const basePath = stripLang(Astro.url.pathname); // 언어를 뺀 주소 (예: /en/about → /about)
+const langs = Object.keys(languages) as Lang[];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      langs.map((l) => (
+        <link rel="alternate" hreflang={l} href={new URL(localize(basePath, l), Astro.site)} />
+      ))
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&display=swap"
+    />
+  </head>
+  <body>
+    <header class="wrap header">
+      <nav aria-label="Links" class="links">
+        {
+          site.links.map((l) => (
+            <a
+              href={localize(l.url, lang)}
+              aria-current={norm(localize(l.url, lang)) === path ? 'page' : undefined}
+              {...(l.url.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              {l.label}
+            </a>
+          ))
+        }
+      </nav>
+      <nav aria-label={ui[lang].switchTo} class="lang" data-lang-switch>
+        {
+          langs.map((l, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true">/</span>}
+              <a
+                href={localize(basePath, l)}
+                hreflang={l}
+                lang={l}
+                aria-current={l === lang ? 'true' : undefined}
+              >
+                {languages[l]}
+              </a>
+            </>
+          ))
+        }
+      </nav>
+    </header>
+
+    <MailNotice lang={lang} />
+
+    <slot name="hero" />
+
+    {
+      showCategories && (
+        <nav aria-label="Categories" class="wrap cats" data-cats>
+          <a href={localize('/', lang)} data-cat="all">All</a>
+          {
+            categories.map((c) => {
+              const m = categoryMeta(c.id);
+              return (
+                <a href={localize(`/?cat=${c.id}`, lang)} data-cat={c.id}>
+                  {m.sup}
+                  {c.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+      )
+    }
+
+    <main>
+      <slot />
+    </main>
+
+  </body>
+</html>
+
+<style>
+  .header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 16px;
+    padding-top: 18px;
+    padding-bottom: 10px;
+    position: relative;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px 20px;
+  }
+  /* 선택 표시는 모두 같은 방식: 흰 글씨 + 선택된 것(·마우스 올린 것)만 밑줄 */
+  .links a:hover,
+  .links a[aria-current='page'],
+  .lang a:hover,
+  .lang a[aria-current],
+  .cats a:hover,
+  .cats a.is-active {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-skip-ink: none;
+  }
+
+  /* 언어 전환 KO / EN */
+  .lang {
+    display: flex;
+    gap: 6px;
+    margin-left: 4px;
+  }
+  /* 메뉴와 언어 사이 세로선 */
+  .lang::before {
+    content: '';
+    align-self: center;
+    width: 1px;
+    height: 0.9em;
+    margin-right: 14px;
+    background: var(--muted);
+  }
+  .lang span {
+    color: var(--muted);
+  }
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  main {
+    padding-bottom: 96px;
+  }
+
+  @media (max-width: 640px) {
+    .lang {
+      margin-left: 0;
+      font-size: 14px;
+    }
+    .lang::before {
+      margin-right: 10px;
+    }
+    .links {
+      justify-content: flex-start;
+      gap: 4px 14px;
+      font-size: 14px;
+    }
+  }
+</style>
+
+<script>
+  // 언어를 바꿔도 지금 고른 필터(?cat= 등)는 그대로 유지
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch] a')) {
+    a.addEventListener('click', () => {
+      if (location.search) a.href = a.pathname + location.search;
+    });
+  }
+</script>

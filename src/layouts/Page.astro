@@ -1,0 +1,81 @@
+---
+import Base from './Base.astro';
+
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} showCategories={false}>
+  <article class="wrap page">
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .page {
+    max-width: 760px;
+    padding-top: clamp(32px, 6vw, 72px);
+  }
+  .page :global(h2) {
+    margin: 0 0 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--soft);
+    font-size: var(--small);
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .page :global(h2:first-child) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .page :global(p),
+  .page :global(ul) {
+    margin: 0 0 28px;
+  }
+  .page :global(ul) {
+    list-style: none;
+    padding: 0;
+  }
+  .page :global(li) {
+    margin-bottom: 4px;
+  }
+  .page :global(strong) {
+    font-weight: 500;
+    display: inline-block;
+    min-width: 150px;
+  }
+  /* 경력·프로젝트: 회사명(h3) → 역할·기간 → 한 일 목록 */
+  .page :global(h3) {
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .page :global(h3 + p) {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  /* 아래에 목록이 없는 항목(학력)은 다음 항목과 간격을 둬요 */
+  .page :global(h3 + p:not(:has(+ ul))) {
+    margin-bottom: 28px;
+  }
+  .page :global(h3 + p + ul) {
+    list-style: '– ';
+    padding-left: 1.2em;
+    margin-bottom: 28px;
+  }
+  .page :global(h3 + p + ul li) {
+    margin-bottom: 2px;
+  }
+  @media (max-width: 640px) {
+    .page :global(li strong) {
+      display: block;
+    }
+    .page :global(li) {
+      margin-bottom: 12px;
+    }
+  }
+  .page :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

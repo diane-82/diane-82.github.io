@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import { categoryMeta, type Project } from '../lib/projects';
+import { localize, type Lang } from '../i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  eager?: boolean;
+}
+
+const { project, lang, eager = false } = Astro.props;
+const { data, id } = project;
+---
+
+<a
+  href={localize(`/projects/${id}/`, lang)}
+  class="card"
+  data-card
+  data-cats={data.categories.join(' ')}
+>
+  <div class="thumb">
+    <Image
+      src={data.cover}
+      alt={data.title}
+      widths={[480, 800, 1200, 1800]}
+      quality={90}
+      sizes="(max-width: 720px) 100vw, 50vw"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  </div>
+  <div class="meta">
+    <div class="tags">
+      {
+        data.categories.map((c) => {
+          const m = categoryMeta(c);
+          return (
+            <span class="tag" style={`--tag:${m.color}`}>
+              {m.sup}
+              {m.label}
+            </span>
+          );
+        })
+      }
+    </div>
+    <h2 class="title">{data.title}</h2>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: block;
+  }
+  .thumb {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* 마우스를 올리거나 키보드로 선택하면 살짝 확대 */
+  .card:hover img,
+  .card:focus-visible img {
+    transform: scale(1.025);
+  }
+  .meta {
+    padding-top: 10px;
+  }
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .title {
+    margin: 8px 0 0;
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+</style>

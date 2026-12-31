@@ -1,0 +1,101 @@
+---
+// 메일 링크(Contact 등)를 누르면 뜨는 작은 안내창.
+// 메일 앱이 없는 사람도 Gmail로 쓰거나 주소를 복사해서 보낼 수 있어요.
+import { site } from '../site.config';
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const compose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}`;
+// 로그인 안 된 사람은 구글 소개 페이지 대신 로그인 화면을 거쳐 메일 쓰기로 가요
+const gmail = `https://accounts.google.com/ServiceLogin?service=mail&continue=${encodeURIComponent(compose)}`;
+---
+
+<div class="mail" role="dialog" aria-label={t.mailTitle} data-mail hidden>
+  <p class="address">{site.email}</p>
+  <div class="actions">
+    <a href={gmail} target="_blank" rel="noopener">{t.mailGmail}</a>
+    <a href={`mailto:${site.email}`}>{t.mailApp}</a>
+    <button type="button" data-copy={site.email} data-done={t.mailCopied}>{t.mailCopy}</button>
+  </div>
+</div>
+
+<style>
+  .mail {
+    position: fixed;
+    top: 56px;
+    right: var(--pad);
+    z-index: 10;
+    max-width: calc(100vw - var(--pad) * 2);
+    padding: 16px 18px;
+    border: 1px solid var(--muted);
+    background: var(--bg);
+    font-size: 14px;
+  }
+  .mail[hidden] {
+    display: none;
+  }
+  .address {
+    margin: 0 0 10px;
+    user-select: all;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .actions a,
+  .actions button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-mail]')!;
+  const copy = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const label = copy.textContent;
+  let opener: HTMLElement | null = null;
+
+  function close(refocus = false) {
+    if (box.hidden) return;
+    box.hidden = true;
+    copy.textContent = label;
+    if (refocus) opener?.focus();
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const link = target.closest<HTMLAnchorElement>('a[href^="mailto:"]');
+    if (link && !box.contains(link)) {
+      e.preventDefault();
+      if (!box.hidden) return close();
+      opener = link;
+      box.hidden = false;
+      box.querySelector('a')!.focus({ preventScroll: true });
+    } else if (!box.contains(target)) {
+      close();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close(true);
+  });
+
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy!);
+      copy.textContent = copy.dataset.done!;
+    } catch {
+      // 복사가 막힌 브라우저: 주소를 선택해 줘서 직접 복사할 수 있게
+      getSelection()?.selectAllChildren(box.querySelector('.address')!);
+    }
+  });
+</script>

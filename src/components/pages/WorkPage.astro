@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../ProjectCard.astro';
+import Intro from '../Intro.astro';
+import { getProjects } from '../../lib/projects';
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const projects = await getProjects(lang);
+---
+
+<Base>
+  <Intro slot="hero" lang={lang} />
+
+  <section class="wrap grid" aria-label="Projects">
+    {projects.map((p, i) => <ProjectCard project={p} lang={lang} eager={i < 2} />)}
+  </section>
+  <p class="wrap empty" data-empty hidden>{ui[lang].empty}</p>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(40px, 6vw, 72px) var(--gap);
+    padding-top: clamp(28px, 4vw, 56px);
+  }
+  .grid :global([data-card][hidden]) {
+    display: none;
+  }
+  .empty {
+    color: var(--muted);
+  }
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // 카테고리 필터 (페이지 새로고침 없이 동작하고, 주소에도 반영돼요)
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+  const catLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-cats] [data-cat]')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+
+  function apply(cat: string) {
+    let shown = 0;
+    for (const card of cards) {
+      const ok = cat === 'all' || card.dataset.cats!.split(' ').includes(cat);
+      card.hidden = !ok;
+      if (ok) shown++;
+    }
+    empty.hidden = shown > 0;
+    for (const a of catLinks) a.classList.toggle('is-active', a.dataset.cat === cat);
+    history.replaceState(null, '', cat === 'all' ? location.pathname : `?cat=${encodeURIComponent(cat)}`);
+  }
+
+  for (const a of catLinks) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      apply(a.dataset.cat!);
+    });
+  }
+  apply(new URLSearchParams(location.search).get('cat') || 'all');
+</script>

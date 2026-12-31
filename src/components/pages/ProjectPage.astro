@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import type { Project } from '../../lib/projects';
+import { ui, type Lang } from '../../i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+// 상세 페이지는 영상(있으면)과 이미지만 위에서 아래로 쭉 보여줘요.
+// 제목은 화면에 안 보이지만 검색과 화면 낭독기를 위해 남겨 뒀어요.
+const { project, lang } = Astro.props;
+const { data } = project;
+const gallery = data.images.length > 0 ? data.images : [data.cover]; // cover는 Work 목록 썸네일용
+const videoId = data.video?.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
+---
+
+<Base title={data.title} description={data.summary}>
+  <article class="wrap images">
+    <h1 class="sr-only">{data.title}</h1>
+    {
+      videoId && (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+          title={data.title}
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        />
+      )
+    }
+    {
+      gallery.map((img, i) => (
+        <Image
+          src={img}
+          alt={`${data.title} ${ui[lang].image} ${i + 1}`}
+          widths={[800, 1400, 2000, 2800, 3840]}
+          quality={90}
+          sizes="100vw"
+          loading={i === 0 ? 'eager' : 'lazy'}
+        />
+      ))
+    }
+  </article>
+</Base>
+
+<style>
+  .images {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--gap) / 2); /* 이미지 사이 간격: 넓은 화면 16px */
+    padding-top: 24px;
+  }
+  .images iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    color-scheme: light; /* 영상이 뜨기 전 흰 화면이 번쩍이지 않게 */
+    background: var(--soft);
+  }
+  .images img {
+    width: 100%;
+    background: var(--soft);
+  }
+</style>

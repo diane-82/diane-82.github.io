@@ -1,0 +1,101 @@
+/* ─────────────────────────────────────────────
+   디자인 토큰 — 색과 서체는 여기서 한 번에 바꿀 수 있어요
+   ───────────────────────────────────────────── */
+:root {
+  --bg: #161618; /* 배경 */
+  --fg: #f2f2f2; /* 글씨 */
+  --muted: #868686; /* 흐린 글씨 */
+  --line: #f2f2f2; /* 상단 구분선 */
+  --soft: #2c2c2f; /* 옅은 구분선 · 이미지 자리 */
+  --overlay: rgba(22, 22, 24, 0.78); /* 썸네일 위 설명 배경 */
+  --font: 'IBM Plex Mono', 'IBM Plex Sans KR', ui-monospace, monospace;
+  --pad: clamp(16px, 2.6vw, 28px);
+  --gap: clamp(16px, 2.6vw, 32px);
+  --text: 16px;
+  --small: 12px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--text);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+select option {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+.wrap {
+  padding: 0 var(--pad);
+}
+
+/* 색깔 태그 */
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  color: #111;
+  background: var(--tag, var(--soft));
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 소개 문구 강조색 */
+:root {
+  --accent: #d4ff3a; /* 형광 라임 */
+}
